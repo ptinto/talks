@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>State of GeoPandas and friends</title>
+    <meta charset="utf-8">
+    <link rel="preconnect" href="https://rsms.me/">
+    <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+      <link rel="stylesheet" type="text/css" href="slides.css">
+      <link rel="stylesheet" type="text/css" href="abs-layout.css" />
+
+      <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+
+<!--    <style>
+      @import url(https://fonts.googleapis.com/css?family=Yanone+Kaffeesatz);
+      @import url(https://fonts.googleapis.com/css?family=Droid+Serif:400,700,400italic);
+      @import url(https://fonts.googleapis.com/css?family=Ubuntu+Mono:400,700,400italic);
+
+      body { font-family: 'Droid Serif'; }
+      h1, h2, h3 {
+        font-family: 'Yanone Kaffeesatz';
+        font-weight: normal;
+      }
+      .remark-code, .remark-inline-code { font-family: 'Ubuntu Mono'; }
+      #slideshow .slide .content .cols.two .col { width: 48%; }
+    </style>
+-->
+  </head>
+  <body>
+    <textarea id="source">
+
+class: center, middle
+
+![:scale 50%](img/geopandas_logo.svg)
+
+# State of GeoPandas and friends
+
+Joris Van den Bossche, Compute! Paris, November 25, 2026
+
+https://github.com/jorisvandenbossche/talks/
+
+
+---
+
+# About me
+
+.larger[**Joris Van den Bossche**]
+
+<img style="width: 200px; float: left; margin-right: 50px;" src="img/joris.png" />
+
+- Background: PhD bio-science engineer, air quality research
+- Open source enthusiast: core developer of pandas, GeoPandas, Shapely, pyogrio, Apache Arrow (pyarrow), ...
+- Freelance developer/teacher, part-time supported by a Sovereign Tech Fellowship
+
+<!-- <div style="margin-bottom:30px"></div>
+<div style="margin-bottom:0px; clear: both"></div> -->
+
+<div style="margin-bottom:-30px; clear: both"></div>
+
+.center[
+.affiliations[
+  ![:scale 40%](img/geopandas_logo.svg)
+  ![:scale 30%](img/arrow-logo_horizontal_black-txt_transparent-bg.svg)
+  <img src="img/sovereign-tech-agency.png" style="vertical-align: baseline; width: 15%;" />
+]
+]
+
+<div style="margin-bottom:-30px"></div>
+
+.larger[.center[
+<a href="https://fosstodon.org/@jorisvandenbossche" style="color: var(--primary)"><img src="img/mastodon-svgrepo-com.svg" alt="Mastodon logo" class="icon"> fosstodon.org/@jorisvandenbossche</a>
+<a href="https://github.com/jorisvandenbossche" style="color: var(--primary)"><img src="img/icon_github.svg" alt="Github logo"  class="icon"> github.com/jorisvandenbossche</a>
+]
+]
+
+
+---
+
+class: middle, center
+
+<div style="margin-bottom:-70px"></div>
+
+
+# GeoPandas
+
+## Make working with geospatial data in python easy
+
+
+---
+
+class: middle, center
+count: false
+
+<div style="margin-bottom:-70px"></div>
+
+# GeoPandas
+
+## Make working with <span class="hand-underline">geospatial <span class="insert-here"><svg class="insert-arrow" viewBox="0 0 100 50"><path d="M95,40 C60,45 25,35 8,5" /><path d="M18.3,11.1 L8,5 L7.9,17" /></svg><span class="insert-text">tabular vector</span></span>data<svg class="underline-svg" viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M1,6 C20,3 45,8 65,5 S90,4 99,6" /></svg></span> in python easy
+
+
+---
+
+# GeoPandas
+
+Read data into a GeoDataFrame:
+
+```python
+>>> stations = geopandas.read_file("stations-velib-disponibilites-en-temps-reel.geojson")
+>>> quartiers = geopandas.read_file("quartier_paris.geojson")
+>>> quartiers.head()
+```
+
+<div>
+  <style scoped>
+      .dataframe tbody tr th:only-of-type {
+          vertical-align: middle;
+      }
+  
+      .dataframe tbody tr th {
+          vertical-align: top;
+      }
+  
+      .dataframe thead th {
+          text-align: right;
+      }
+  </style>
+  <table border="1" class="dataframe">
+    <thead>
+      <tr style="text-align: right;">
+        <th></th>
+        <th>objectid</th>
+        <th>c_qu</th>
+        <th>l_qu</th>
+        <th>c_ar</th>
+        <th>geometry</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th>0</th>
+        <td>29</td>
+        <td>47</td>
+        <td>Bercy</td>
+        <td>12</td>
+        <td>POLYGON ((2.39114 48.82611, 2.39026 48.82573, ...</td>
+      </tr>
+      <tr>
+        <th>1</th>
+        <td>41</td>
+        <td>1</td>
+        <td>St-Germain-l'Auxerrois</td>
+        <td>1</td>
+        <td>POLYGON ((2.34459 48.85405, 2.34459 48.85405, ...</td>
+      </tr>
+      <tr>
+        <th>2</th>
+        <td>79</td>
+        <td>76</td>
+        <td>Combat</td>
+        <td>19</td>
+        <td>POLYGON ((2.38834 48.88057, 2.38950 48.87955, ...</td>
+      </tr>
+      <tr>
+        <th>3</th>
+        <td>68</td>
+        <td>65</td>
+        <td>Ternes</td>
+        <td>17</td>
+        <td>POLYGON ((2.29504 48.87378, 2.29504 48.87378, ...</td>
+      </tr>
+      <tr>
+        <th>4</th>
+        <td>50</td>
+        <td>10</td>
+        <td>Enfants-Rouges</td>
+        <td>3</td>
+        <td>POLYGON ((2.36710 48.86163, 2.36727 48.86095, ...</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+---
+count: false
+
+# GeoPandas
+
+Read data into a GeoDataFrame:
+
+```python
+>>> stations = geopandas.read_file("stations-velib-disponibilites-en-temps-reel.geojson")
+>>> quartiers = geopandas.read_file("quartier_paris.geojson")
+>>> quartiers.head()
+```
+
+<div>
+  <style scoped>
+      .dataframe tbody tr th:only-of-type {
+          vertical-align: middle;
+      }
+  
+      .dataframe tbody tr th {
+          vertical-align: top;
+      }
+  
+      .dataframe thead th {
+          text-align: right;
+      }
+  </style>
+  <table border="1" class="dataframe">
+    <thead>
+      <tr style="text-align: right;">
+        <th></th>
+        <th>objectid</th>
+        <th>c_qu</th>
+        <th>l_qu</th>
+        <th>c_ar</th>
+        <th class="remark-code-line-highlighted">geometry</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th>0</th>
+        <td>29</td>
+        <td>47</td>
+        <td>Bercy</td>
+        <td>12</td>
+        <td class="remark-code-line-highlighted">POLYGON ((2.39114 48.82611, 2.39026 48.82573, ...</td>
+      </tr>
+      <tr>
+        <th>1</th>
+        <td>41</td>
+        <td>1</td>
+        <td>St-Germain-l'Auxerrois</td>
+        <td>1</td>
+        <td class="remark-code-line-highlighted">POLYGON ((2.34459 48.85405, 2.34459 48.85405, ...</td>
+      </tr>
+      <tr>
+        <th>2</th>
+        <td>79</td>
+        <td>76</td>
+        <td>Combat</td>
+        <td>19</td>
+        <td class="remark-code-line-highlighted">POLYGON ((2.38834 48.88057, 2.38950 48.87955, ...</td>
+      </tr>
+      <tr>
+        <th>3</th>
+        <td>68</td>
+        <td>65</td>
+        <td>Ternes</td>
+        <td>17</td>
+        <td class="remark-code-line-highlighted">POLYGON ((2.29504 48.87378, 2.29504 48.87378, ...</td>
+      </tr>
+      <tr>
+        <th>4</th>
+        <td>50</td>
+        <td>10</td>
+        <td>Enfants-Rouges</td>
+        <td>3</td>
+        <td class="remark-code-line-highlighted">POLYGON ((2.36710 48.86163, 2.36727 48.86095, ...</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+
+---
+
+# GeoPandas
+
+* Read and write variety of formats
+* Familiar manipulation of the attributes (pandas dataframe)
+* Element-wise spatial predicates (intersects, within, ...) and operations (intersection, union, difference, ..)
+* Re-project your data
+* Quickly visualize the geometries
+* More advanced spatial operations: spatial joins and overlays
+
+--
+
+**➔ All basic operations of a typical GIS system for vector data**
+
+**➔ Interactive exploration and analysis of geospatial data**
+
+???
+
+* Read and write variety of formats (fiona, GDAL/OGR)
+* Familiar manipulation of the attributes (pandas dataframe)
+* Element-wise spatial predicates (intersects, within, ...) and operations (intersection, union, difference, ..) (shapely)
+* Re-project your data (pyproj)
+* Quickly visualize the geometries (matplotlib, folium)
+* More advanced spatial operations: spatial joins and overlays
+
+
+---
+
+# GeoPandas
+
+Make working with geospatial data in python easier
+
+* Started by Kelsey Jordahl in 2013
+* Extends the pandas data analysis library to work with geographic objects and spatial operations
+* Combines the power of whole ecosystem of (geo) tools (pandas, geos, shapely, gdal, fiona, pyproj, rtree, ...)
+
+Documentation: http://geopandas.org/
+
+???
+
+make working with geospatial data like working with any other kind of data in python
+(data stack, numpy, pandas and other tools around those)
+analysis for which you otherwise would need desktop GIS applications (QGIS, ArcGIS) or geospatial databases (PostGIS)
+
+makes pandas objects geometry aware
+
+properties
+shapefile: shapes / attributes
+
+=> fits dataframe
+
+=> geopandas
+
+=> made easy:
+- familiar for pandas users
+- provides easy access to geometrical operations for arrays of geometries (no loops anymore)
+- joins, overlays, mapping
+
+GeoPandas showcase
+(filtering, plotting, join, projection, ....)
+
+---
+class: center, middle
+
+# A brief history
+
+---
+
+.center[
+
+![:scale 80%](img/scipy2013_workshop-slides.png)
+
+https://github.com/kjordahl/SciPy2013
+
+]
+
+---
+
+.center[
+
+![:scale 80%](img/scipy2014_kelsey.png)
+
+https://www.youtube.com/watch?v=IJY6duEQVy0 
+
+]
+
+---
+
+.center[
+
+![:scale 80%](img/scipy2014_geopandas.png)
+
+https://www.youtube.com/watch?v=IJY6duEQVy0 
+
+]
+
+???
+
+I got involved in 2015, becoming a maintainer in 2016
+
+---
+class: center, middle
+
+# 
+
+.center[
+
+![:scale 50%](img/numfocus_logo.png)
+
+]
+
+---
+
+
+.center[
+
+![:scale 100%](img/mastodon_geopandas_1_0.jpg)
+
+]
+
+
+---
+
+.center[
+![:scale 70%](img/geopandas_paper.png)
+
+<div style="margin-bottom:-40px"></div>
+
+https://doi.org/10.1016/j.compenvurbsys.2026.102495
+]
+
+---
+
+# The wider GeoPandas ecosystem
+
+Many projects and downstream packages depending on GeoPandas in a wide variety of domains
+
+.pull-left[
+
+**Urban analytics, mobility, and social science**<br/>
+.smaller[(PySAL, osmnx, r5py, momepy, movingpandas, ...)]
+
+**Earth Observation (EO), remote sensing, and data cubes**<br/>
+.smaller[(eoreader, icepyx, xcube, xvec, geocube, ...)]
+
+**Geospatial AI and deep learning**<br/>
+.smaller[(torchgeo, deepforest, ...)]
+
+]
+
+.pull-right[
+
+**Energy systems and climate data**<br/>
+.smaller[(PyPSA, ...)]
+
+**Geospatial visualisation**<br/>
+.smaller[(leafmap, lonboard, GeoViews, plotnine, ...)]
+
+**Applications beyond traditional geospatial analysis**<br/>
+.smaller[(qiskit-metal, spatialdata, celldega, ...)]
+
+]
+
+---
+
+# GeoPandas community
+
+GeoPandas is a community-owned and community-driven project
+
+.center[
+![:scale 90%](img/geopandas-contributors.png)
+]
+
+???
+
+And this are only the contributors for GeoPandas itself, but indirectly much bigger through all our dependencies
+
+---
+
+# GeoPandas stack
+
+.center[
+![:scale 90%](img/geopandas-stack.jpg)
+]
+
+---
+
+class: center, middle
+
+![:scale 80%](img/overview-libraries.png)
+
+---
+
+# Shapely 2.0
+
+Released in 2022, Shapely 2.0 introduced faster, vectorized functions (NumPy "ufuncs") for all its geospatial functionality
+
+.center[
+![:scale 25%](img/bench_shapely_contains.png)
+![:scale 25%](img/bench_shapely_distance.png)
+![:scale 25%](img/bench_shapely_sjoin.png)
+]
+
+.smaller[Benchmark for 1M points: contained in or distance to a polygon; and spatial join of NYC neighborhoods with census blocks]
+
+---
+
+# pyogrio
+
+Bulk-oriented spatial vector file I/O using GDAL/OGR
+
+- Python bindings to [GDAL/OGR](https://gdal.org/en/latest/drivers/vector/index.html)
+- Can read and write files such as ESRI Shapefile, GeoPackage, GeoJSON, and several others
+- More specialized than Fiona: focused on fast, bulk-oriented I/O
+- PyPI packages (wheels) for all platforms
+
+<div style="margin-bottom:80px"></div>
+
+.center[https://github.com/geopandas/pyogrio]
+
+---
+
+# pyogrio
+
+.center[
+![:scale 70%](img/pyogrio-benchmark.png)
+]
+
+---
+
+## Apache Parquet
+
+From http://parquet.apache.org/:
+
+.abs-layout.bottom-1.left-50.width-40[
+  ![:scale 100%](img/Apache_Parquet_logo.svg.png)
+]
+
+> *Apache Parquet is an open source, column-oriented data file format designed for efficient data storage and retrieval. It provides high performance compression and encoding schemes to handle complex data in bulk and is supported in many programming language and analytics tools.*
+
+➔ Widely used file format to store large amounts of data (data lakes) for **analytical processing**, often in cloud context
+
+---
+## What is GeoParquet?
+
+Goal:
+
+> *Standardize how geospatial data is represented in Parquet to further
+geospatial interoperability among tools and cloud data warehouses using Parquet today, and
+introduce a columnar data format to the geospatial world*
+--
+count: false
+
+➔ Specification how to store geospatial vector data in Parquet files
+
+* Which data type to use (typically Well-Known-Binary (WKB) as binary column)
+* Metadata (encoding, coordinate reference system, geometry types, planar vs spherical edges, ...)
+
+.center[
+https://github.com/opengeospatial/geoparquet | https://geoparquet.org/
+]
+
+---
+class: center
+
+![:scale 55%](img/geoparquet_layout.png)
+
+Schematic of Parquet file layout (credit: https://guide.cloudnativegeo.org/)
+
+---
+class: center
+
+![:scale 65%](img/geoparquet_2_0.png)
+
+
+https://cloudnativegeo.org/blog/2026/11/geoparquet-2-0-released/
+
+---
+class: center, middle
+
+# What's new(ish)
+
+---
+
+# Coverage validation and simplification
+
+
+.center.figpair[
+<figure><img src="img/africa-original.png"><figcaption>Original data</figcaption></figure>
+<figure><img src="img/africa-simplified.png"><figcaption>Simplified naively</figcaption></figure>
+]
+
+(Introduced in Shapely 2.1, exposed in GeoPandas 1.1)
+
+---
+
+# Coverage validation and simplification
+
+
+.center.figpair[
+<figure><img src="img/africa-original.png"><figcaption>Original data</figcaption></figure>
+<figure><img src="img/africa-simplified-coverage.png"><figcaption>Coverage simplified</figcaption></figure>
+]
+
+(Introduced in Shapely 2.1, exposed in GeoPandas 1.1)
+
+
+---
+
+# Improved choropleth / categorical plots
+
+.center[
+![](img/geopandas-plot-schemes.webp)
+
+https://geopandas.org/en/stable/docs/user_guide/choropleth.html
+]
+
+
+---
+
+
+# Improved choropleth / categorical plots
+
+.center[
+![:scale 40%](img/geopandas-plot-guerry_custom_mapping.webp)
+![:scale 55%](img/geopandas-plot-guerry_layers.webp)
+
+
+https://geopandas.org/en/stable/docs/user_guide/categorical.html
+]
+
+
+---
+
+# Improved interoperability
+
+Arrow C Data Interface, through the Arrow PyCapsule protocol:
+
+```python
+import pandas as pd
+df = pd.DataFrame({"a": [1, 2], "b": [0.1, 0.2]})
+
+import duckdb
+con = duckdb.connect()
+result_duckdb = con.query("SELECT * FROM df")
+
+import polars as pl
+df_polars = pl.DataFrame(result_duckdb)
+
+import pyarrow as pa
+table = pa.table(df_polars)
+
+import datafusion
+ctx = datafusion.SessionContext()
+df_datafusion = ctx.from_arrow(table)
+
+df_roundtripped = pd.DataFrame.from_arrow(df_datafusion)
+```
+
+--
+count: false
+
+.abs-layout.top-60.left-60.width-30[
+.accent[
+-> Fast, zero-copy conversion (Rust objects and C/C++ object pointing to the same data)
+]]
+
+
+--
+count: false
+
+.abs-layout.top-75.left-60.width-30[
+.accent[
+-> and narwhals, arro3, ibis, nanoarrow, quak, ...
+]]
+
+--
+count: false
+
+.abs-layout.top-85.left-60.width-30[
+.accent[
+-> and GDAL (pyogrio)!
+]]
+
+
+---
+
+# Improved interoperability - GeoArrow
+
+**Memory layouts**
+
+* Serialized: WKB
+* Arrow-native (non-serialized) storage format for vector geometries
+
+**Extension types**
+
+- Name ("geoarrow.wkb", "geoarrow.polygon", ...)
+- Metadata (CRS, spherical vs planar edges, etc)
+
+Stored in the schema’s field key-value metadata:
+```
+{
+    "ARROW:extension:name": "geoarrow.wkb",
+    "ARROW:extension:metadata": “{'crs': {.. PROJJSON ..}}""
+}
+```
+
+---
+
+# Improved interoperability - GeoArrow
+
+
+.center[
+![:scale 60%](img/geoarrow.png)
+
+https://geoarrow.org/ (image from Kyle Barron)
+]
+
+
+---
+
+# Improved interoperability
+
+Move data between GeoPandas and other geospatial engines such as duckdb-spatial, SedonaDB, ..
+
+```python
+>>> quartiers = geopandas.read_file("quartier_paris.geojson")
+>>> quartiers
+    c_qu                    l_qu  c_ar                                           geometry
+0     47                   Bercy    12  POLYGON ((2.39114 48.82611, 2.39026 48.82573, ...
+1      1  St-Germain-l'Auxerrois     1  POLYGON ((2.34459 48.85405, 2.34459 48.85405, ...
+2     76                  Combat    19  POLYGON ((2.38834 48.88057, 2.3895 48.87955, 2...
+3     65                  Ternes    17  POLYGON ((2.29504 48.87378, 2.29504 48.87378, ...
+4     10          Enfants-Rouges     3  POLYGON ((2.3671 48.86163, 2.36727 48.86095, 2...
+..   ...                     ...   ...                                                ...
+75    24  Saint-Germain-des-Prés     6  POLYGON ((2.33696 48.85381, 2.33699 48.8529, 2...
+76    26               Invalides     7  POLYGON ((2.31901 48.85174, 2.31903 48.8517, 2...
+77    28            Gros-Caillou     7  POLYGON ((2.30954 48.85396, 2.30646 48.85413, ...
+78    30       Faubourg-du-Roule     8  POLYGON ((2.31197 48.86993, 2.31011 48.86898, ...
+79    31               Madeleine     8  POLYGON ((2.32503 48.86859, 2.32467 48.86806, ...
+
+[80 rows x 4 columns]
+```
+
+---
+count: false
+
+# Improved interoperability
+
+Move data between GeoPandas and other geospatial engines such as duckdb-spatial, SedonaDB, ..
+
+```python
+>>> quartiers_arrow = quartiers.to_arrow()
+>>> import duckdb
+>>> duckdb.load_extension("spatial")
+>>> duckdb.sql("SELECT l_qu, ST_CENTROID(geometry) FROM quartiers_arrow").limit(5)
+┌────────────────────┬───────────────────────────────────────┐
+│          l_qu          │             st_centroid(geometry)             │
+│        varchar         │             geometry('EPSG:4326')             │
+├────────────────────┼───────────────────────────────────────┤
+│ Bercy                  │ POINT (2.3862100842120175 48.83520904986509)  │
+│ St-Germain-l'Auxerrois │ POINT (2.334910329280203 48.860650135209916)  │
+│ Combat                 │ POINT (2.3801272818292944 48.878639075724834) │
+│ Ternes                 │ POINT (2.2899637381151536 48.88117755028413)  │
+│ Enfants-Rouges         │ POINT (2.363123300986949 48.86388739200144)   │
+└────────────────────┴───────────────────────────────────────┘
+```
+
+---
+count: false
+
+# Improved interoperability
+
+Move data between GeoPandas and other geospatial engines such as duckdb-spatial, SedonaDB, ..
+
+```python
+>>> quartiers_arrow = quartiers.to_arrow()
+>>> geopandas.GeoDataFrame.from_arrow(
+...     duckdb.sql("SELECT l_qu, ST_CENTROID(geometry) FROM quartiers_arrow")
+... )
+                      l_qu     st_centroid(geometry)
+0                    Bercy  POINT (2.38621 48.83521)
+1   St-Germain-l'Auxerrois  POINT (2.33491 48.86065)
+2                   Combat  POINT (2.38013 48.87864)
+3                   Ternes  POINT (2.28996 48.88118)
+4           Enfants-Rouges  POINT (2.36312 48.86389)
+..                     ...                       ...
+75  Saint-Germain-des-Prés  POINT (2.33366 48.85529)
+76               Invalides  POINT (2.31644 48.85851)
+77            Gros-Caillou   POINT (2.30154 48.8583)
+78       Faubourg-du-Roule  POINT (2.30412 48.87414)
+79               Madeleine  POINT (2.32005 48.87127)
+
+[80 rows x 2 columns]
+```
+
+---
+
+# pyogrio
+
+.center[
+![:scale 70%](img/pyogrio-benchmark.png)
+]
+
+---
+
+# Improved interoperability - Lonboard
+
+.center[
+![:scale 60%](img/lonboard-hero-animated.gif)
+
+3 million points rendered from a GeoPandas GeoDataFrame in JupyterLab - from the lonboard docs: https://developmentseed.org/lonboard
+
+]
+
+---
+class: center, middle
+
+# What comes next?
+
+<p> </p>
+---
+class: center, middle
+
+# What comes next?
+
+(.. if the community works on it ..)
+
+---
+
+# Curved geometry support?
+
+CircularString, CompoundCurve, CurvedPolygon, MultiCurve, MultiSurface
+
+Initial support landed in GEOS 3.13-3.15, so could be added to Shapely (and GeoPandas)
+
+---
+
+# Improved performance with other geometry engines?
+
+Optimizations for points?
+
+Leveraging other geoarrow native engines?
+
+Delayed conversion to GEOS?
+
+---
+
+# Better support for geographic data
+
+--
+count: false
+
+```python
+>>> quartiers = geopandas.read_file("quartier_paris.geojson")
+>>> quartiers
+    c_qu                    l_qu  c_ar                                           geometry
+0     47                   Bercy    12  POLYGON ((2.39114 48.82611, 2.39026 48.82573, ...
+1      1  St-Germain-l'Auxerrois     1  POLYGON ((2.34459 48.85405, 2.34459 48.85405, ...
+2     76                  Combat    19  POLYGON ((2.38834 48.88057, 2.3895 48.87955, 2...
+3     65                  Ternes    17  POLYGON ((2.29504 48.87378, 2.29504 48.87378, ...
+4     10          Enfants-Rouges     3  POLYGON ((2.3671 48.86163, 2.36727 48.86095, 2...
+..   ...                     ...   ...                                                ...
+75    24  Saint-Germain-des-Prés     6  POLYGON ((2.33696 48.85381, 2.33699 48.8529, 2...
+76    26               Invalides     7  POLYGON ((2.31901 48.85174, 2.31903 48.8517, 2...
+77    28            Gros-Caillou     7  POLYGON ((2.30954 48.85396, 2.30646 48.85413, ...
+78    30       Faubourg-du-Roule     8  POLYGON ((2.31197 48.86993, 2.31011 48.86898, ...
+79    31               Madeleine     8  POLYGON ((2.32503 48.86859, 2.32467 48.86806, ...
+
+[80 rows x 5 columns]
+```
+
+---
+# Better support for geographic data
+
+```python
+>>> quartiers.area
+*UserWarning: Geometry is in a geographic CRS. Results from 'area' are likely incorrect.
+*Use 'GeoSeries.to_crs()' to re-project geometries to a projected CRS before this operation.
+
+  quartiers.area
+0     0.000233
+1     0.000107
+2     0.000159
+3     0.000180
+4     0.000033
+        ...   
+75    0.000035
+76    0.000132
+77    0.000169
+78    0.000098
+79    0.000093
+Length: 80, dtype: float64
+```
+
+---
+class:
+# ... but the world is not this:
+
+.center[
+![:scale 80%](img/illustration-world-flat.svg)
+<br>
+Longitude / latitude values directly mapped as cartesian coordinates (Plate Carrée projection)
+]
+
+---
+class:
+# ... and not this:
+
+.center[
+![:scale 80%](img/illustration-world-flat-equal-earth.svg)
+<br>
+Equal Earth projection
+]
+
+---
+class: center
+
+# it's this:
+
+.center[
+![:scale 30%](img/illustration-world-sphere.gif)
+]
+
+---
+# Better support for geographic data
+
+.larger[
+> GeoPandas (through Shapely) assumes coordinates are on a Cartesian plane.
+]
+
+-> Use a suitable projected CRS for your study area.
+
+---
+# Why not using projected coordinates?
+
+- my data is in latitude / longitude coordinates
+- projection is not always trivial
+  - choose a coordinate system depending on location, extent, etc.
+  - may be computationally expensive
+- boundary singularities, distortion.
+- global data
+
+<div style="margin-bottom:-70px"></div>
+
+.center[![:scale 50%](./img/mercator_projection_area.gif)]
+
+---
+
+# Better support for geographic data
+
+🚧 Upcoming GeoPandas 1.3 will have an option to enable geodesic area (and distance, working on it) on the CRS' ellipsoid:
+
+```python
+>>> geopandas.options.geodesic_calculation = True
+>>> quartiers.area / 1e6
+0     1.903400
+1     0.869182
+2     1.295224
+3     1.465333
+4     0.271806
+        ...   
+75    0.282341
+76    1.073961
+77    1.382187
+78    0.796740
+79    0.760874
+Length: 80, dtype: float64
+```
+
+???
+
+Beyond area and distance -> full engine on the sphere
+
+
+---
+
+# Spherical geometry engine: s2geometry
+
+- s2geometry (<https://s2geometry.io>) is an open-source C++ spherical geometry engine and indexing system created and supported by Google
+- The R package **s2** provides flexible R bindings for s2geometry using an interface similar to PostGIS and BigQuery Geography
+- As of **sf** version 1.0.0, s2geometry is the default engine for geodetic coordinates
+- The **s2geography** C++ package provides a compatibility layer on top of s2geometry providing a simple features API
+- The new **spherely** package starts bindings to s2geometry through s2geography
+
+
+
+---
+
+# Spherely (Python bindings)
+
+.center[
+![:scale 50%](img/spherely_readme.png)]
+
+https://github.com/benbovy/spherely
+
+--
+count: false
+
+.center[
+.larger[
+_Spherely: like shapely, but on the sphere!_
+]
+]
+
+---
+
+# Using Spherely with GeoPandas 🚧
+
+
+```python
+>>> quartiers["geometry"] = quartiers["geometry"].astype("geometry[spherical]")
+>>> quartiers.area / 1e6
+0     1.897442
+1     0.866459
+2     1.291158
+3     1.460764
+4     0.270972
+        ...   
+75    0.281454
+76    1.070599
+77    1.377874
+78    0.794256
+79    0.758492
+```
+
+---
+
+
+# GeoPandas community
+
+GeoPandas is a community-owned and community-driven project
+
+.center[
+![:scale 90%](img/geopandas-contributors.png)
+]
+
+
+---
+class: middle
+
+# Thanks for listening!
+
+## Thanks to all contributors!
+
+## Those slides:
+
+- https://github.com/jorisvandenbossche/talks/
+- [jorisvandenbossche.github.io/talks/2026_ComputeParis_geopandas](
+    http://jorisvandenbossche.github.io/talks/2026_ComputeParis_geopandas)
+
+.center[
+.larger[
+http://geopandas.org
+]
+]
+
+
+---
+
+# Data Interchange from GDAL to Python
+
+![:scale 80%](img/gdal-data-transport-1.svg)
+
+
+---
+
+# Data Interchange with Apache Arrow
+
+![:scale 80%](img/gdal-data-transport-2.svg)
+
+[RFC 86: Column-oriented read API for vector layers](https://github.com/OSGeo/gdal/pull/5830) by Even Rouault (coming to GDAL 3.6)
+
+---
+
+# Data Interchange with Apache Arrow
+
+Repeating the same benchmark using Arrow Stream as data transport:
+
+![:scale 60%](img/bench_pyogrio_read2.png)
+
+[RFC 86: Column-oriented read API for vector layers](https://github.com/OSGeo/gdal/pull/5830) by Even Rouault (coming to GDAL 3.6), using `GetArrowStream`
+
+    </textarea>
+<!--    <script src="https://gnab.github.io/remark/downloads/remark-latest.min.js">
+    </script>-->
+    <script src="../remark.min.js" type="text/javascript">
+    </script>
+    <script>
+	    remark.macros.scale = function (percentage) {
+          var url = this;
+          return '<img src="' + url + '" style="width: ' + percentage + '" />';
+      };
+      remark.macros.scaleH = function (percentage) {
+          var url = this;
+          return '<img src="' + url + '" style="height: ' + percentage + '" />';
+      };
+      config_remark = {
+        highlightStyle: 'github',
+        highlightSpans: true,
+        highlightLines: true,
+        ratio: "16:9",
+      };
+      var slideshow = remark.create(config_remark);
+    </script>
+  </body>
+</html>
