@@ -1,6 +1,6 @@
 # State of GeoPandas and friends
 
-FOSS4G, August 24, 2022
+Compute! Paris, November 25, 2026
 
-Slides: https://jorisvandenbossche.github.io/talks/2022_FOSS4G_geopandas
+Slides: https://jorisvandenbossche.github.io/talks/2026_Compute_geopandas
 
